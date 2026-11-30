@@ -28,10 +28,13 @@ env:
   # Databricks Foundation Model Endpoints
   - name: DATABRICKS_EMBEDDING_ENDPOINT
     value: "databricks-bge-large-en"
+  # Two services over the same Llama model, split by guardrail phase (latency):
+  #   INTENT (shopper's message in)  -> INPUT-phase policies only
+  #   CHAT   (answer to the shopper) -> OUTPUT-phase policies only
   - name: DATABRICKS_CHAT_ENDPOINT
-    value: "system.ai.meta-llama-3-1-8b-instruct"  # For memory summarization
+    value: "sandbox.nupur.llama-3-1-8b-output-checks"  # Response step: output checks only
   - name: DATABRICKS_INTENT_ENDPOINT
-    value: "system.ai.meta-llama-3-1-8b-instruct"  # For intent classification
+    value: "sandbox.nupur.llama-3-1-8b-input-checks"  # Intent step: input checks only
   # Policy-free model service for internal steps (reranker, memory, extractors, classifiers).
   # Same Llama model, no guardrail policies. Intent classifier + response keep the policed route.
   - name: DATABRICKS_INTERNAL_CHAT_ENDPOINT
