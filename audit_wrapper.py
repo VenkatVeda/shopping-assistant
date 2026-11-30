@@ -1469,9 +1469,10 @@ ERASURE_CATALOG        = "shopping_assistant"
 ERASURE_PII_TABLES     = ("raw_logs.customer_pii", "raw_logs.feedback_pii")
 # column that holds the person's coded ID in each personal-data table
 ERASURE_PII_COLUMN     = {"raw_logs.customer_pii": "subject_ref", "raw_logs.feedback_pii": "reviewer_subject_ref"}
-# OPTIONAL app tables that also hold the person's data (keyed by subject_ref + app_id), e.g. wishlist or cart.
-# Off by default; switch on with --extra-tables schema.table,schema.table. A table that does not exist is skipped.
-ERASURE_EXTRA_TABLES   = ()          # none by default: only customer_pii and feedback_pii are deleted
+# App tables that also hold the person's data (keyed by subject_ref + app_id): the wishlist and the cart.
+# App tables that also hold the person's data (keyed by subject_ref + app_id): the wishlist, the cart and the orders.
+# Deleted on every run; more can be added with --extra-tables schema.table,schema.table. A table that does not exist is skipped.
+ERASURE_EXTRA_TABLES   = ("user_data.wishlist_items", "user_data.cart_items", "user_data.orders")
 ERASURE_ACTIVE_STATES  = ("pending", "processing", "failed")      # the delete stage works on these
 ERASURE_DEFAULT_DAYS   = 30          # used when a regulation has no active retention_policy row
 ERASURE_MIN_VACUUM_HRS = 168         # Delta will not vacuum below the 7-day file retention
@@ -1646,7 +1647,7 @@ class ErasureProcessor:
         self.lease_hours  = int(lease_hours)
         self.max_attempts = int(max_attempts)
         self.run_id       = run_id or f"run-{uuid.uuid4()}"
-        self._extra_wanted = tuple(ERASURE_EXTRA_TABLES if extra_tables is None else extra_tables)
+        self._extra_wanted = tuple(extra_tables) if extra_tables else tuple(ERASURE_EXTRA_TABLES)
         self._extra_found  = None
         self.has_new_cols  = None
         self.t_req        = f"{ERASURE_CATALOG}.user_data.erasure_requests"
