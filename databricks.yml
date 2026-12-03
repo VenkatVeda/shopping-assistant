@@ -76,11 +76,11 @@ resources:
           - name: DATABRICKS_EMBEDDING_ENDPOINT
             value: "databricks-bge-large-en"
           - name: DATABRICKS_CHAT_ENDPOINT
-            value: "system.ai.meta-llama-3-1-8b-instruct"
+            value: "shopping_assistant.ai_gateway.llama-3-1-8b-output-checks"
           - name: DATABRICKS_INTENT_ENDPOINT
-            value: "system.ai.meta-llama-3-1-8b-instruct"
+            value: "shopping_assistant.ai_gateway.llama-3-1-8b-input-checks"
           # Policy-free model service for internal steps (reranker, memory, extractors, classifiers).
-          # Same value as DATABRICKS_CHAT_ENDPOINT = no separate route (policed).
+          # Set to the chat endpoint to disable the separate route.
           - name: DATABRICKS_INTERNAL_CHAT_ENDPOINT
             value: "${var.internal_chat_endpoint}"
           
@@ -119,8 +119,8 @@ variables:
     default: "https://ecom-shop-assistant-dev-4206962778623078.18.azure.databricksapps.com"
 
   internal_chat_endpoint:
-    description: "Policy-free model service for internal LLM steps; same as the chat endpoint = policed route"
-    default: "system.ai.meta-llama-3-1-8b-instruct"
+    description: "Policy-free model service for internal LLM steps; set to the chat endpoint to disable"
+    default: "shopping_assistant.ai_gateway.llama-3-1-8b-internal"
 
 targets:
   # Development Environment (Local Testing)
@@ -134,8 +134,6 @@ targets:
     variables:
       pinecone_index: "bags-embeddings-databricks-bge-large-en-dev"
       app_base_url: "https://ecom-shop-assistant-dev-4206962778623078.18.azure.databricksapps.com"
-      # Personal sandbox service; move to a shared schema before test/prod.
-      internal_chat_endpoint: "sandbox.venkat.llama-3-1-8b-internal"
     
     resources:
       apps:

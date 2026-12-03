@@ -29,13 +29,13 @@ env:
   - name: DATABRICKS_EMBEDDING_ENDPOINT
     value: "databricks-bge-large-en"
   - name: DATABRICKS_CHAT_ENDPOINT
-    value: "system.ai.meta-llama-3-1-8b-instruct"  # For memory summarization
+    value: "shopping_assistant.ai_gateway.llama-3-1-8b-output-checks"  # Response step: output-phase policies only
   - name: DATABRICKS_INTENT_ENDPOINT
-    value: "system.ai.meta-llama-3-1-8b-instruct"  # For intent classification
+    value: "shopping_assistant.ai_gateway.llama-3-1-8b-input-checks"  # Intent step: input-phase policies only
   # Policy-free model service for internal steps (reranker, memory, extractors, classifiers).
-  # Same Llama model, no guardrail policies. Intent classifier + response keep the policed route.
+  # Same Llama model, no guardrail policies. All three services live in shopping_assistant.ai_gateway.
   - name: DATABRICKS_INTERNAL_CHAT_ENDPOINT
-    value: "sandbox.venkat.llama-3-1-8b-internal"
+    value: "shopping_assistant.ai_gateway.llama-3-1-8b-internal"
   
   # MCP Vector Store Configuration
   - name: USE_MCP_VECTOR_SEARCH
