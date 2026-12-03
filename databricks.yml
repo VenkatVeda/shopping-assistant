@@ -79,6 +79,10 @@ resources:
             value: "system.ai.meta-llama-3-1-8b-instruct"
           - name: DATABRICKS_INTENT_ENDPOINT
             value: "system.ai.meta-llama-3-1-8b-instruct"
+          # Policy-free model service for internal steps (reranker, memory, extractors, classifiers).
+          # Same value as DATABRICKS_CHAT_ENDPOINT = no separate route (policed).
+          - name: DATABRICKS_INTERNAL_CHAT_ENDPOINT
+            value: "${var.internal_chat_endpoint}"
           
           # Vector Store Configuration
           # Set to "false" for Databricks Apps (MCP doesn't work in Apps runtime)
@@ -114,6 +118,10 @@ variables:
     description: "Base URL for OAuth callbacks"
     default: "https://ecom-shop-assistant-dev-4206962778623078.18.azure.databricksapps.com"
 
+  internal_chat_endpoint:
+    description: "Policy-free model service for internal LLM steps; same as the chat endpoint = policed route"
+    default: "system.ai.meta-llama-3-1-8b-instruct"
+
 targets:
   # Development Environment (Local Testing)
   dev:
@@ -126,6 +134,8 @@ targets:
     variables:
       pinecone_index: "bags-embeddings-databricks-bge-large-en-dev"
       app_base_url: "https://ecom-shop-assistant-dev-4206962778623078.18.azure.databricksapps.com"
+      # Personal sandbox service; move to a shared schema before test/prod.
+      internal_chat_endpoint: "sandbox.venkat.llama-3-1-8b-internal"
     
     resources:
       apps:
